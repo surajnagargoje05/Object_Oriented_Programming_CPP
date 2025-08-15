@@ -34,8 +34,11 @@
           the order of calls and object lifecycle.
 */
 
+#include <cstddef>
 #include <iostream>
+#include <iterator>
 #include <string>
+#include <utility>
 using namespace std;
 
 class MyClass{
@@ -59,10 +62,39 @@ class MyClass{
                   << " and data = " << *data << "\n";
         }
 
+        // Deep Copy Constructor
         MyClass(const MyClass &other){
             name = other.name;
             data = new int (*other.data);
             std::cout << "[Copy Constructor] Copied object from name = " << other.name << "\n";
+        }
+
+        // Move Constructor
+        MyClass(MyClass &&other){
+            name = move(other.name);
+            data = other.data;
+            other.data = nullptr;
+            cout << "[Move Constructor] Moved from " << name << "\n";
+        }
+
+        // Explicit Constructor
+        explicit MyClass(int val){
+            name = "IntName";
+            data = new int(val);
+            std::cout << "[Explicit Constructor] Created from int value = " << val << "\n";
+        }
+
+        // Deligating constructor
+        MyClass(const string &n){
+            MyClass(n, 100);     // delegates to parameterized constructor
+            std::cout << "[Delegating Constructor] Name provided, default data = 42\n";
+        }
+        // Destructor
+        ~MyClass(){
+            delete data;
+            data = nullptr;
+            cout << "[Destructor] Destroying object: name = " << name
+             << ", data = " << (data ? to_string(*data) : "null") << "\n";
         }
 
         void display() const {
@@ -83,6 +115,18 @@ int main() {
     std::cout << "\n--- Copy Constructor ---\n";
     MyClass obj3 = obj2;
     obj3.display();
+
+        std::cout << "\n--- Move Constructor ---\n";
+    MyClass obj4 = std::move(obj2); // obj2 is now in a "moved-from" state
+    obj4.display();
+
+    std::cout << "\n--- Explicit Constructor ---\n";
+    MyClass obj5(555);
+    obj5.display();
+
+    std::cout << "\n--- Delegating Constructor ---\n";
+    MyClass obj6("Delegated");
+    obj6.display();
 
     return 0;
 }
